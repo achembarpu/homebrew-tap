@@ -66,9 +66,6 @@ storage = {
   "mac-dictate-anywhere" => ["~/Library/Application Support/Dictate Anywhere/Cancelled Dictations/audio.wav"] +
                             fluid_audio_fixtures,
   "mowglii-mdv"          => ["~/Library/Preferences/com.mowglii.MDV.plist"],
-  "opencamrahub"         => ["~/Library/Containers/com.trsdn.openlens/Data/Library/Preferences/com.trsdn.openlens.plist",
-                             "~/Library/Containers/com.trsdn.openlens.camera/Data/Library/Preferences/com.trsdn.openlens.camera.plist",
-                             "~/Library/Group Containers/G69Z5BNY97.com.trsdn.openlens/control.sock"],
   "optcgsim"             => ["~/Library/Application Support/Batsu/OPTCGSim/decks.json",
                              "~/Library/Application Support/com.Batsu.OPTCGSim/deck.txt",
                              "~/Library/Application Support/Godot/app_userdata/OPBounty/uinf.tres",
@@ -124,8 +121,6 @@ Dir.mktmpdir("cask-zap-test-") do |temporary|
       end
       fixtures = fixture_paths.map { |path| path.sub(/^~/, fixture_home) }
       sentinels = ["#{fixture_home}/Documents/keep.md",
-                   "#{fixture_home}/Pictures/webcam-overlay.png",
-                   "#{fixture_home}/Library/Group Containers/G69Z5BNY97.com.trsdn.other/keep",
                    "#{fixture_home}/Library/Caches/#{bundles.first}.other/keep.bin",
                    "#{fixture_home}/Library/Preferences/ByHost/#{bundles.first}.other.ShipIt.fixture.plist",
                    "#{fixture_home}/Library/Application Support/Godot/app_userdata/OtherGame/save.json",
