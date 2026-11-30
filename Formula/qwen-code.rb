@@ -2,11 +2,11 @@ class QwenCode < Formula
   desc "Open-source AI coding agent for the terminal"
   homepage "https://qwenlm.github.io/qwen-code-docs/en/users/overview"
   if Hardware::CPU.arm?
-    url "https://github.com/QwenLM/qwen-code/releases/download/v0.28.4/qwen-code-darwin-arm64.tar.gz"
-    sha256 "993c10208cca5f3018f14b19d6791b88fa4f5f3f401388217a1cbf517d028f55"
+    url "https://github.com/QwenLM/qwen-code/releases/download/v0.29.1/qwen-code-darwin-arm64.tar.gz"
+    sha256 "d582bb07b28f0a5cc02418f6b900a5c31319e4da63f56bb46140e8eacfbd0c7b"
   else
-    url "https://github.com/QwenLM/qwen-code/releases/download/v0.28.4/qwen-code-darwin-x64.tar.gz"
-    sha256 "153a84eb5d2b00fa17725845f092cf59823f4baa0db3dfa9bc0dcff91caabcf6"
+    url "https://github.com/QwenLM/qwen-code/releases/download/v0.29.1/qwen-code-darwin-x64.tar.gz"
+    sha256 "21120eefd2c7c23f5f9e7de13f5066a28e45e53ed1c82942fd2fdb77156de477"
   end
   license "Apache-2.0"
 
