@@ -1,9 +1,9 @@
 cask "agent-orchestrator" do
   arch arm: "arm64", intel: "x64"
 
-  version "0.15.3"
-  sha256 arm:   "4e66fe5c7d2339974c75dc6aa46af2711285b0fb97670dfee619f7a099d64a09",
-         intel: "eb09fee47a02341bb9b16ddadf44e31ed2ab2304bc5657f6a91d20fe2b94b7a4"
+  version "0.15.8"
+  sha256 arm:   "79ac545f318d2db6895b3bf51e8be19a0a71837d1007f68686364c1569dc92ce",
+         intel: "6e3fd7cad3477b09eb3160a8cc5efebf4746e6e392628a5bdbf34adb9f99881b"
 
   url "https://github.com/Untrivial-ai/agent-orchestrator/releases/download/v#{version}/agent-orchestrator-darwin-#{arch}.zip"
   name "Agent Orchestrator"
