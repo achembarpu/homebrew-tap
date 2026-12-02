@@ -83,21 +83,21 @@ casks. Run `./scripts/add-cask.sh --help` for its options.
 `.github/workflows/autobump.yml` runs daily at 06:17 UTC and on
 `workflow_dispatch`:
 
-- Configure the `HOMEBREW_GITHUB_API_TOKEN` repository secret with a
-  repository-scoped GitHub token. The Actions `GITHUB_TOKEN` can push branches
-  but does not provide the token scope required by Homebrew's `--open-pr` helper.
+- Configure the `HOMEBREW_GITHUB_API_TOKEN` secret with a repository-scoped
+  GitHub token for upstream release queries, branch pushes, and PR management.
 
-- `autobump` — `brew bump --no-fork --open-pr` for every supported
-  `livecheck`-enabled cask/formula (`agent-orchestrator`, `clearly`,
-  `deepseek-harness`, `junie`, `kero`, `localvoxtral`, `mac-dictate-anywhere`,
+- `autobump` — `scripts/autobump.sh` checks each supported package with
+  `brew livecheck` and lets Homebrew prepare the update in write-only mode
+  (`agent-orchestrator`, `clearly`, `deepseek-harness`, `happier`, `junie`,
+  `kero`, `localvoxtral`, `mac-dictate-anywhere`,
   `mowglii-mdv`, `podium`, `prime-agent`, `qm`, `superset`, `tqbf-mdv`,
   `tuicommander`, `waku`, `writer-computer`, `zeron`). `qwen-code` and `maki`
   are excluded because Homebrew's generic bump parser cannot rewrite their
   architecture-specific URL stanzas; `bump-arch-formulae` uses the dedicated
   updater instead. Do not use `no_autobump!` in this personal tap because
-  Homebrew rejects that DSL outside official taps. Each bump path closes open
-  PRs for older versions of the same package before opening its replacement, so
-  only one bump PR per package stays open.
+  Homebrew rejects that DSL outside official taps. The generic script gets PR
+  state directly from GitHub by branch and closes superseded bumps after the
+  replacement is open.
 - `bump-optcgsim` — runs `scripts/update-optcgsim.sh` for the Dropbox-hosted
   cask that has no `livecheck`.
 - `bump-junie-local` — runs `scripts/update-junie-local.sh` for the

@@ -129,16 +129,14 @@ the raw file, recomputes `sha256`, and rewrites `url`/`version`/`sha256`.
 `.github/workflows/autobump.yml` runs daily at 06:17 UTC and on
 `workflow_dispatch`:
 
-The workflow requires the `HOMEBREW_GITHUB_API_TOKEN` repository secret. Use a
-repository-scoped GitHub token because Homebrew's PR helper cannot use the
-default Actions `GITHUB_TOKEN`.
+The workflow uses the repository-scoped `HOMEBREW_GITHUB_API_TOKEN` secret to
+read upstream release metadata, push bump branches, and manage pull requests.
 
-- `autobump` — runs `brew bump --no-fork --open-pr <package>` for each
-  supported livecheck-enabled cask and formula handled by the generic path,
-  including `deepseek-harness`, `prime-agent`, `qm`, and `zeron`. Each automated
-  package gets its own PR.
-  The job de-duplicates against open PRs and runs `brew audit` and `brew style`
-  inline.
+- `autobump` — uses `brew livecheck` to find updates and runs Homebrew's cask
+  or formula bump command in write-only mode to prepare and validate each
+  commit. `scripts/autobump.sh` checks the exact bump branch through GitHub's PR
+  API, publishes a PR for each update, and closes superseded PRs once the new
+  one is open.
 
 - `bump-optcgsim` — inspects the current Mac archive and opens a PR when its
   verified version is newer than the pinned cask.

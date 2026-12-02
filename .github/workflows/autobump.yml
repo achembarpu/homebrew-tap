@@ -48,17 +48,9 @@ jobs:
           git -C "$tap_root" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic $auth"
           git -C "$tap_root" config --local http.version HTTP/1.1
 
-      # brew bump checks each livecheck-enabled package in this list. The
-      # generic path downloads a new artifact, recomputes sha256, rewrites the
-      # versioned URL and checksum, runs `brew audit`/`brew style`, and opens
-      # one PR per outdated package with --no-fork (branch pushed directly to
-      # this repo). Every bump path closes open PRs for older versions of the
-      # same package before opening its replacement; an equivalent PR is kept.
-      # `--full-name`
-      # keeps `brew bump`/`brew bump-cask-pr` on this tap when a package also
-      # exists in Homebrew/cask (for example, superset).
-      # HOMEBREW_GITHUB_API_TOKEN must be a repository-scoped PAT. The default
-      # Actions GITHUB_TOKEN has no API token scopes for Homebrew's PR helper.
+      # Homebrew prepares, audits, and styles each update in write-only mode.
+      # The script handles PRs through GitHub's repository API so an outdated
+      # search result cannot block publication.
       #
       # Excluded automatically (handled by dedicated jobs):
       #   - junie-local: livecheck skip (vendored commit-pin, see bump-junie-local)
@@ -72,44 +64,14 @@ jobs:
           HOMEBREW_GIT_COMMITTER_NAME: ${{ steps.git_setup.outputs.name }}
           HOMEBREW_GIT_COMMITTER_EMAIL: ${{ steps.git_setup.outputs.email }}
           TAP_NAME: ${{ steps.setup-homebrew.outputs.tap-name }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          brew ruby "$(brew --repository "$TAP_NAME")/scripts/test-cask-macos.rb"
-          failed_packages=()
-          for package in agent-orchestrator clearly deepseek-harness happier junie kero localvoxtral mac-dictate-anywhere mowglii-mdv podium prime-agent qm superset tqbf-mdv tuicommander waku writer-computer zeron; do
-            livecheck="$(brew livecheck --json "$TAP_NAME/$package")"
-            latest="$(jq -r '.[0].version.latest // empty' <<<"$livecheck")"
-            outdated="$(jq -r '.[0].version.outdated' <<<"$livecheck")"
-            if [ "$outdated" != true ]; then
-              echo "Skipping $package: already up to date"
-              continue
-            fi
-
-            # Search can still return a merged PR with --state open.
-            open_prs="$(gh pr list --state open --limit 100 --json number,title)"
-            if jq -e --arg title "$package $latest" 'any(.[]; .title == $title)' <<<"$open_prs" >/dev/null; then
-              echo "Skipping $package: open PR already targets $latest"
-              continue
-            fi
-            older_prs="$(jq -r --arg prefix "$package " '.[] | select(.title | startswith($prefix)) | .number' <<<"$open_prs")"
-            for pr in $older_prs; do
-              if ! gh pr close "$pr" --delete-branch --comment "Superseded by the automated $package $latest bump."; then
-                [[ "$(gh pr view "$pr" --json state --jq .state)" =~ ^(CLOSED|MERGED)$ ]] || exit 1
-              fi
-            done
-            if ! brew bump --full-name --no-fork --open-pr "$TAP_NAME/$package"; then
-              echo "::error::Failed to bump $package; continuing with remaining packages"
-              failed_packages+=("$package")
-            fi
-          done
-
-          if [ "${#failed_packages[@]}" -gt 0 ]; then
-            echo "::error::Bump failed for: ${failed_packages[*]}"
-            {
-              echo '### Failed package bumps'
-              printf -- '- %s\n' "${failed_packages[@]}"
-            } >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
+          tap_root="$(brew --repository "$TAP_NAME")"
+          brew ruby "$tap_root/scripts/test-cask-macos.rb"
+          python3 "$tap_root/scripts/test-autobump.py"
+          bash "$tap_root/scripts/autobump.sh" "$TAP_NAME" "$BASE_BRANCH" \
+            agent-orchestrator clearly deepseek-harness happier junie kero localvoxtral mac-dictate-anywhere \
+            mowglii-mdv podium prime-agent qm superset tqbf-mdv tuicommander waku writer-computer zeron
 
   bump-optcgsim:
     name: Bump optcgsim (non-GitHub)
