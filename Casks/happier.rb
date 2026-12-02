@@ -1,9 +1,9 @@
 cask "happier" do
   arch arm: "aarch64", intel: "x86_64"
 
-  version "0.2.26"
-  sha256 arm:   "1b302be1d3e2f697a378bf7302d37a087f35f1fc001c8d9dd5db63acdbc1a9e5",
-         intel: "899bc3ed22eb4ebe1820da315059dd27d84802621b35fd3af3745105f78a5408"
+  version "0.2.27"
+  sha256 arm:   "9fa56d6503508c5f3b717ba011d159e26c624c15092b8ae3ceb0274911eba6a3",
+         intel: "62a87eefe3a5f2ce72b211b8bece8e944a79e24876c4c5156dd9a588f0d74f10"
 
   # Adapted from happier-dev/happier's packaging/homebrew/Casks/happier.rb.
   url "https://github.com/happier-dev/happier/releases/download/ui-desktop-v#{version}/happier-ui-desktop-darwin-#{arch}-v#{version}.dmg"
