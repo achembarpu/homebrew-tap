@@ -8,7 +8,7 @@ module AppProcessZapFixtures
       "agent-orchestrator" => ["Agent Orchestrator.app", ".ao", ["Agent Orchestrator Safe Storage"]],
       "intent"             => ["Intent.app", "Library/Application Support/intentd", ["intent Safe Storage"]],
       "junie"              => ["junie.app", ".junie", ["junie-cli"]],
-      "superset"           => ["Superset.app", ".superset", ["Superset Safe Storage"]],
+      "superset"           => ["Superset.app", ".superset", ["Paradev Safe Storage", "Superset Safe Storage"]],
     }.fetch(token)
     directory = "#{temporary}/process-#{token}"
     home = "#{directory}/home"
@@ -16,11 +16,16 @@ module AppProcessZapFixtures
     ps = "#{directory}/ps"
     security = "#{directory}/security"
     log = "#{directory}/security.log"
+    helpers = { 1234 => "#{directory}/#{bundle}/Contents/MacOS/helper", 4567 => "#{home}/#{state_dir}/bin/helper" }
+    helpers[5678] = "#{directory}/Paradev.app/Contents/MacOS/helper" if token == "superset"
+    fixture_pids = helpers.keys
+    fixture_processes = helpers.map do |pid, path|
+      "[ -f \"$ZAP_TEST_STATE/#{pid}\" ] || printf '%s\\n' '#{pid} #{path}'"
+    end.join("\n")
     File.write(ps, <<~SH)
       #!/bin/sh
       [ "$ZAP_TEST_FAIL" != ps ] || exit 50
-      [ -f "$ZAP_TEST_STATE/1234" ] || printf '%s\n' '1234 #{directory}/#{bundle}/Contents/MacOS/helper'
-      [ -f "$ZAP_TEST_STATE/4567" ] || printf '%s\n' '4567 #{home}/#{state_dir}/bin/helper'
+      #{fixture_processes}
       printf '%s\n' '2345 #{directory}/Other.app/Contents/MacOS/helper'
       printf '%s\n' '3456 #{home}/#{state_dir}-other/bin/helper'
     SH
@@ -38,7 +43,7 @@ module AppProcessZapFixtures
                    .sub("/bin/ps", ps).sub("/usr/bin/security", security)
     source.prepend(<<~RUBY)
       Process.define_singleton_method(:kill) do |signal, pid|
-        raise "Refusing non-fixture PID" unless [1234, 4567].include?(pid)
+        raise "Refusing non-fixture PID" unless #{fixture_pids.inspect}.include?(pid)
         path = File.join(ENV.fetch("ZAP_TEST_STATE"), pid.to_s)
         raise Errno::ESRCH if File.exist?(path)
         raise Errno::EPERM if ENV["ZAP_TEST_FAIL"] == "kill"
@@ -52,11 +57,11 @@ module AppProcessZapFixtures
     execute = ->(environment = env) { Open3.capture2e(environment, script.fetch(:executable), "-e", source) }
     output, status = execute.call
     check.call(status.success?, "#{token}: process/Keychain cleanup failed: #{output}")
+    check.call(fixture_pids.all? { |pid| File.file?("#{directory}/#{pid}") }, "#{token}: app helper was left running")
     calls = File.readlines(log, chomp: true).tally
     check.call(calls.keys.sort == services.sort && calls.values.all?(3), "#{token}: wrong Keychain cleanup scope")
     output, status = execute.call
     check.call(status.success?, "#{token}: absent helpers and credentials should succeed: #{output}")
-    fixture_pids = [1234, 4567]
     %w[ps security kill stubborn].each do |failure|
       fixture_pids.each { |pid| FileUtils.rm_f("#{directory}/#{pid}") }
       output, status = execute.call(env.merge("ZAP_TEST_FAIL" => failure))

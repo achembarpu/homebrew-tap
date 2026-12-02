@@ -1,15 +1,13 @@
 cask "superset" do
   arch arm: "arm64", intel: "x64"
 
-  version "2.0.9"
-  sha256 arm:   "186de673eb5d33b040f0ef696ecb9d7331e15338d2e384a9491d6d43d55d0d0e",
-         intel: "5718006ef1813fa2581720a17282f389bde5eff9938b2b7324c6e7132830590c"
+  version "2.0.13"
+  sha256 arm:   "3ebd15f53ac99a0083d4fe29354eefdc63dbb56b64d5a9e2ff9fe12347876b9d",
+         intel: "b6b056b946ad86ece8ec7bed9930ccc7163f8b0f73204c4675ed9d7d7c4e740e"
 
-  # The Intel release also has a versionless asset alias; keep the immutable
-  # desktop-v#{version} release path as the version authority.
-  artifact_name = "Superset"
-  artifact_name += "-#{version}" if arch == "arm64"
-  url "https://github.com/superset-sh/superset/releases/download/desktop-v#{version}/#{artifact_name}-#{arch}-mac.zip"
+  # Paradev publishes these aliases on each pinned desktop release.
+  url "https://github.com/superset-sh/superset/releases/download/desktop-v#{version}/Superset-#{arch}-mac.zip"
+  name "Paradev"
   name "Superset"
   desc "Agentic IDE for orchestrating coding agents"
   homepage "https://github.com/superset-sh/superset"
@@ -28,7 +26,7 @@ cask "superset" do
     depends_on macos: :monterey
   end
 
-  app "Superset.app"
+  app "Paradev.app", target: "Superset.app"
 
   uninstall quit:   "com.superset.desktop",
             signal: ["TERM", "com.superset.desktop"]
@@ -38,14 +36,13 @@ cask "superset" do
         args:       ["-e", <<~'RUBY'],
           require "open3"
           home = Dir.home
-          app_bundle = "Superset.app"
           state_root = File.join(home, ".superset")
           output, status = Open3.capture2e("/bin/ps", "-x", "-o", "pid=,comm=")
           abort output unless status.success?
           output.each_line do |line|
             pid, executable = line.strip.split(/\s+/, 2)
             next unless pid && pid.to_i > 1 && pid.to_i != Process.pid && executable
-            next unless executable.include?("/" + app_bundle + "/Contents/") ||
+            next unless executable.match?(%r{/(?:Paradev|Superset)\.app/Contents/}) ||
                         executable.start_with?(state_root + "/")
 
             begin
@@ -68,7 +65,7 @@ cask "superset" do
               nil
             end
           end
-          ["Superset Safe Storage"].each do |service|
+          ["Paradev Safe Storage", "Superset Safe Storage"].each do |service|
             loop do
               output, status = Open3.capture2e("/usr/bin/security", "delete-generic-password", "-s", service)
               break if status.exitstatus == 44
@@ -84,6 +81,7 @@ cask "superset" do
       trash:  [
         "~/.superset",
         "~/Library/Application Support/com.superset.desktop",
+        "~/Library/Application Support/Paradev",
         "~/Library/Application Support/Superset",
         "~/Library/Caches/@supersetdesktop-updater",
         "~/Library/Caches/com.superset.desktop",
@@ -91,6 +89,7 @@ cask "superset" do
         "~/Library/HTTPStorages/com.superset.desktop",
         "~/Library/HTTPStorages/com.superset.desktop.binarycookies",
         "~/Library/Logs/com.superset.desktop",
+        "~/Library/Logs/Paradev",
         "~/Library/Logs/Superset",
         "~/Library/Preferences/ByHost/com.superset.desktop.ShipIt.*.plist",
         "~/Library/Preferences/com.superset.desktop.plist",
