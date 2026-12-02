@@ -7,9 +7,9 @@
 class JunieLocal < Formula
   desc "Setup command for Junie's optional local model"
   homepage "https://github.com/jetbrains-junie/junie"
-  url "https://raw.githubusercontent.com/jetbrains-junie/junie/a823e73005cba68da9490e8ad043b6883a2cd4f9/local/install.sh"
-  version "2026.11.09"
-  sha256 "e4f04bcbd3e84446596f61b8a10b0e763e6ad1ae534688003b8fcd2472060613"
+  url "https://raw.githubusercontent.com/jetbrains-junie/junie/2c8e1d67bc301a8ddfd8f99d3f776cf2f05be82f/local/install.sh"
+  version "2026.12.02"
+  sha256 "d00a454aa737e3644dc81d889335b8229d2bb2ea25956317b5ea0d8ef1864951"
 
   livecheck do
     skip "The script is intentionally pinned to an upstream commit"
