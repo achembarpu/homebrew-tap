@@ -55,7 +55,6 @@ jobs:
       # Excluded automatically (handled by dedicated jobs):
       #   - junie-local: livecheck skip (vendored commit-pin, see bump-junie-local)
       #   - optcgsim:    no livecheck (Dropbox-hosted, see bump-optcgsim)
-      #   - qwen-code/maki: architecture-specific URLs (see bump-arch-formulae)
       - name: Bump outdated packages
         env:
           GH_TOKEN: ${{ secrets.HOMEBREW_GITHUB_API_TOKEN }}
@@ -67,11 +66,9 @@ jobs:
           BASE_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           tap_root="$(brew --repository "$TAP_NAME")"
-          brew ruby "$tap_root/scripts/test-cask-macos.rb"
           python3 "$tap_root/scripts/test-autobump.py"
           bash "$tap_root/scripts/autobump.sh" "$TAP_NAME" "$BASE_BRANCH" \
-            agent-orchestrator clearly deepseek-harness happier junie kero localvoxtral mac-dictate-anywhere \
-            mowglii-mdv podium prime-agent qm superset tqbf-mdv tuicommander waku writer-computer zeron
+            clearly deepseek-harness happier mac-dictate-anywhere mowglii-mdv podium prime-agent qm tqbf-mdv zeron
 
   bump-optcgsim:
     name: Bump optcgsim (non-GitHub)
@@ -176,99 +173,6 @@ jobs:
             echo "Retrying without label (autobump label may not exist yet)..."
             gh pr create --title "optcgsim ${{ steps.update.outputs.version }}" --body "$BODY"
           fi
-
-  bump-arch-formulae:
-    name: Bump ${{ matrix.formula }}
-    runs-on: macos-15
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        formula: [qwen-code, maki]
-    permissions:
-      contents: write
-      pull-requests: write
-    steps:
-      - name: Checkout tap
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (Node 24, pinned)
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - name: Set up Homebrew
-        uses: Homebrew/actions/setup-homebrew@f8d4222eb633e65c2a0157383cf80861fc7fae7f # 2026.09.07.1
-
-      - name: Configure git authentication
-        env:
-          GH_TOKEN: ${{ secrets.HOMEBREW_GITHUB_API_TOKEN }}
-        run: |
-          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64)"
-          git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic $auth"
-      - name: Check for update
-        id: check
-        env:
-          GH_TOKEN: ${{ secrets.HOMEBREW_GITHUB_API_TOKEN }}
-        run: |
-          python3 scripts/test-update-arch-formula.py
-          ./scripts/update-arch-formula.sh "${{ matrix.formula }}" --dry-run 2>&1 | tee /tmp/arch-plan.txt
-          if grep -q 'already up to date' /tmp/arch-plan.txt; then
-            echo 'needed=false' >> "$GITHUB_OUTPUT"
-          else
-            echo 'needed=true' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Update formula
-        if: steps.check.outputs.needed == 'true'
-        id: update
-        env:
-          GH_TOKEN: ${{ secrets.HOMEBREW_GITHUB_API_TOKEN }}
-        run: |
-          ./scripts/update-arch-formula.sh "${{ matrix.formula }}"
-          brew style "Formula/${{ matrix.formula }}.rb"
-          ruby -c "Formula/${{ matrix.formula }}.rb"
-          version="$(sed -n 's|.*releases/download/v\([^/"]*\)/.*|\1|p' "Formula/${{ matrix.formula }}.rb" | head -1)"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: Set up git
-        if: steps.check.outputs.needed == 'true'
-        uses: Homebrew/actions/git-user-config@f8d4222eb633e65c2a0157383cf80861fc7fae7f # 2026.09.07.1
-      - name: Create pull request
-        if: steps.check.outputs.needed == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.HOMEBREW_GITHUB_API_TOKEN }}
-        run: |
-          formula="${{ matrix.formula }}"
-          version="${{ steps.update.outputs.version }}"
-          branch="bump-$formula-$version"
-
-          # GitHub has no native "newer PR supersedes older PR" rule. Close
-          # older open bumps for this formula so only the newest one stays.
-          open_prs="$(gh pr list --state open --limit 100 --json number,title |
-            jq -r --arg prefix "$formula " --arg current "$formula $version" \
-              '.[] | select(.title | startswith($prefix)) | select(.title != $current) | .number')"
-          for pr in $open_prs; do
-            if ! gh pr close "$pr" --delete-branch --comment "Superseded by the automated $formula $version bump."; then
-              [[ "$(gh pr view "$pr" --json state --jq .state)" =~ ^(CLOSED|MERGED)$ ]] || exit 1
-            fi
-          done
-
-          if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
-            if ! gh pr list --state open --head "$branch" --json number | jq -e 'length > 0' >/dev/null; then
-              gh pr create --head "$branch" --title "$formula $version" --body "Automated architecture-aware bump via scripts/update-arch-formula.sh."
-            fi
-            exit 0
-          fi
-           git checkout -b "$branch"
-           git add "Formula/$formula.rb"
-           git commit -m "$formula $version"
-           for attempt in 1 2 3 4 5; do
-             if git push origin "$branch"; then
-               break
-             fi
-             if [ "$attempt" -eq 5 ]; then
-               echo "git push failed after $attempt attempts" >&2
-               exit 1
-             fi
-             sleep $((attempt * 5))
-           done
-          gh pr create --title "$formula $version" --body "Automated architecture-aware bump via scripts/update-arch-formula.sh."
 
   bump-junie-local:
     name: Bump junie-local (pinned script)

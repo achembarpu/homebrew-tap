@@ -3,29 +3,21 @@
 
 # Fakes helper shutdown and local Keychain access for cask cleanup.
 module AppProcessZapFixtures
-  def self.verify(token, script, temporary, check)
-    bundle, state_dir, services = {
-      "agent-orchestrator" => ["Agent Orchestrator.app", ".ao", ["Agent Orchestrator Safe Storage"]],
-      "intent"             => ["Intent.app", "Library/Application Support/intentd", ["intent Safe Storage"]],
-      "junie"              => ["junie.app", ".junie", ["junie-cli"]],
-      "superset"           => ["Superset.app", ".superset", ["Paradev Safe Storage", "Superset Safe Storage"]],
-    }.fetch(token)
+  def self.verify(script, temporary, check)
+    token = "intent"
+    state_dir = "Library/Application Support/intentd"
     directory = "#{temporary}/process-#{token}"
     home = "#{directory}/home"
     FileUtils.mkdir_p(home)
     ps = "#{directory}/ps"
     security = "#{directory}/security"
     log = "#{directory}/security.log"
-    helpers = { 1234 => "#{directory}/#{bundle}/Contents/MacOS/helper", 4567 => "#{home}/#{state_dir}/bin/helper" }
-    helpers[5678] = "#{directory}/Paradev.app/Contents/MacOS/helper" if token == "superset"
-    fixture_pids = helpers.keys
-    fixture_processes = helpers.map do |pid, path|
-      "[ -f \"$ZAP_TEST_STATE/#{pid}\" ] || printf '%s\\n' '#{pid} #{path}'"
-    end.join("\n")
+    fixture_pids = [1234, 4567]
     File.write(ps, <<~SH)
       #!/bin/sh
       [ "$ZAP_TEST_FAIL" != ps ] || exit 50
-      #{fixture_processes}
+      [ -f "$ZAP_TEST_STATE/1234" ] || printf '%s\\n' '1234 #{directory}/Intent.app/Contents/MacOS/helper'
+      [ -f "$ZAP_TEST_STATE/4567" ] || printf '%s\\n' '4567 #{home}/#{state_dir}/bin/helper'
       printf '%s\n' '2345 #{directory}/Other.app/Contents/MacOS/helper'
       printf '%s\n' '3456 #{home}/#{state_dir}-other/bin/helper'
     SH
@@ -59,7 +51,7 @@ module AppProcessZapFixtures
     check.call(status.success?, "#{token}: process/Keychain cleanup failed: #{output}")
     check.call(fixture_pids.all? { |pid| File.file?("#{directory}/#{pid}") }, "#{token}: app helper was left running")
     calls = File.readlines(log, chomp: true).tally
-    check.call(calls.keys.sort == services.sort && calls.values.all?(3), "#{token}: wrong Keychain cleanup scope")
+    check.call(calls == { "intent Safe Storage" => 3 }, "#{token}: wrong Keychain cleanup scope")
     output, status = execute.call
     check.call(status.success?, "#{token}: absent helpers and credentials should succeed: #{output}")
     %w[ps security kill stubborn].each do |failure|

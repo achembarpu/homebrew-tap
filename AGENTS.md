@@ -20,11 +20,8 @@ binaries.
   emits this. If an app needs signing magic you can't explain, don't add it.
 - The reverse holds too: NEVER add the re-sign `postflight` to an app that
   ships a valid Developer ID signature + notarization. Re-signing strips the
-  real signature and breaks library validation for bundled runtimes (this is
-  how the official jetbrains-junie formula corrupted Junie: brew rewrote the
-  bundled JRE dylibs and ad-hoc re-signed them, so the launcher refused to
-  load them). `codesign --verify --deep --strict` on the installed app is
-  the gate.
+  real signature and can break library validation for bundled runtimes.
+  Check the installed app with `codesign --verify --deep --strict`.
 - Every new or revised cask MUST satisfy the [Zap contract](#zap-contract).
   Add `caveats` for permission gotchas, including Accessibility grants lost
   after updates; caveats never replace implemented cleanup.
@@ -88,23 +85,15 @@ casks. Run `./scripts/add-cask.sh --help` for its options.
 
 - `autobump` — `scripts/autobump.sh` checks each supported package with
   `brew livecheck` and lets Homebrew prepare the update in write-only mode
-  (`agent-orchestrator`, `clearly`, `deepseek-harness`, `happier`, `junie`,
-  `kero`, `localvoxtral`, `mac-dictate-anywhere`,
-  `mowglii-mdv`, `podium`, `prime-agent`, `qm`, `superset`, `tqbf-mdv`,
-  `tuicommander`, `waku`, `writer-computer`, `zeron`). `qwen-code` and `maki`
-  are excluded because Homebrew's generic bump parser cannot rewrite their
-  architecture-specific URL stanzas; `bump-arch-formulae` uses the dedicated
-  updater instead. Do not use `no_autobump!` in this personal tap because
-  Homebrew rejects that DSL outside official taps. The generic script gets PR
-  state directly from GitHub by branch and closes superseded bumps after the
-  replacement is open.
+  (`clearly`, `deepseek-harness`, `happier`, `mac-dictate-anywhere`,
+  `mowglii-mdv`, `podium`, `prime-agent`, `qm`, `tqbf-mdv`, `zeron`). The script
+  gets PR state directly from GitHub by branch and closes superseded bumps
+  after the replacement is open. Homebrew rejects `no_autobump!` in this tap.
 - `bump-optcgsim` — runs `scripts/update-optcgsim.sh` for the Dropbox-hosted
   cask that has no `livecheck`.
 - `bump-junie-local` — runs `scripts/update-junie-local.sh` for the
   commit-pinned `junie-local` formula that has `livecheck skip`; version
   authority is the latest commit touching `local/install.sh`.
-- `bump-arch-formulae` — runs `scripts/update-arch-formula.sh` for `qwen-code`
-  and `maki`, which each have architecture-specific release assets.
 
 `.github/workflows/retry-autobump.yml` handles the transient failure where
 GitHub cannot acquire a hosted macOS arm64 runner and cancels queued jobs. It
@@ -141,6 +130,6 @@ real user data as a test, or claim unavailable checks passed.
 
 ## Scope
 
-- Casks wrap GUI apps from GitHub releases with `.zip` (preferred) or `.dmg` assets that contain a `.app` bundle. The documented non-GitHub exceptions are `kero`, which uses the upstream project's pinned R2 DMG and Sparkle appcast, and `mowglii-mdv`, which uses Mowglii's pinned S3 DMG and Sparkle appcast.
+- Casks wrap GUI apps from GitHub releases with `.zip` (preferred) or `.dmg` assets that contain a `.app` bundle. `mowglii-mdv` uses Mowglii's pinned S3 DMG and Sparkle appcast. `optcgsim` uses the pinned archive from its download site.
 - Formulas wrap CLI tools and scripts that do not contain a `.app` bundle. Each formula pins an upstream artifact with an exact version and `sha256` (explicitly or through an immutable versioned release URL), no live fetches, no vendored binaries unless the build is from source. Use a GitHub release asset where available; the documented exceptions are `junie-local` (a pinned raw upstream script), `optcgsim` (a site-hosted app archive), and `prime-agent` and `qm` (npm tarballs whose declared dependencies are resolved during the build). See `junie-local` for a script wrapper and `prime-agent` for an npm tarball pattern.
 - Uninstall runs `brew uninstall --cask --zap <name>` for casks (data paths come from the cask's `zap`) and `brew uninstall <name>` for formulae.

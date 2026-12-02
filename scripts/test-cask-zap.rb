@@ -27,8 +27,6 @@ end
 
 # These fixtures reproduce the storage locations that motivated the audit.
 storage = {
-  "agent-orchestrator"   => ["~/.ao/electron/settings.json",
-                             "~/Library/Caches/agent-orchestrator-updater/pending/update.zip"],
   "clearly"              => ["~/Library/Application Support/Clearly/diagnostic.log",
                              "~/Library/Application Support/Scratchpads/note.md"],
   "happier"              => ["~/.happier/servers/cloud/access.key",
@@ -45,24 +43,6 @@ storage = {
   "intent"               => ["~/Library/Application Support/intent-cloudlands/settings.json",
                              "~/Library/Application Support/intentd/workspaces.db",
                              "~/Library/Caches/intent-updater/update.zip"],
-  "junie"                => ["~/.junie/settings.json", "~/.local/share/junie/logs/session.log"],
-  "kero"                 => ["~/.config/kero/config.toml", "~/Library/Application Support/kero/sessions.db"],
-  "localvoxtral"         => ["~/Library/Application Support/localvoxtral/history.json",
-                             "~/Library/LaunchAgents/com.localvoxtral.login.plist",
-                             "~/.claude/plugins/cache/localvoxtral/localvoxtral/1/hook.sh",
-                             "~/.claude/plugins/marketplaces/localvoxtral/marketplace.json",
-                             "~/.claude/skills/localvoxtral-doctor/SKILL.md",
-                             "~/.codex/.tmp/marketplaces/localvoxtral/marketplace.json",
-                             "~/.codex/plugins/cache/localvoxtral/localvoxtral/1/hook.sh",
-                             "~/.codex/plugins/data/localvoxtral-localvoxtral/settings.json",
-                             "~/.codex/skills/localvoxtral-doctor/SKILL.md",
-                             "~/.config/opencode/plugins/localvoxtral.js",
-                             "~/.config/opencode/skills/localvoxtral-doctor/SKILL.md",
-                             "~/.vibe/localvoxtral/publish.sh",
-                             "~/.vibe/skills/localvoxtral-doctor/SKILL.md",
-                             "~/.local/share/localvoxtral/claude-marketplace/marketplace.json",
-                             "~/.cache/huggingface/hub/models--mlx-community--Qwen3.5-4B-OptiQ-4bit/weights",
-                             "~/.cache/huggingface/hub/.locks/models--mlx-community--Qwen3.5-4B-OptiQ-4bit/lock"],
   "mac-dictate-anywhere" => ["~/Library/Application Support/Dictate Anywhere/Cancelled Dictations/audio.wav"] +
                             fluid_audio_fixtures,
   "mowglii-mdv"          => ["~/Library/Preferences/com.mowglii.MDV.plist"],
@@ -75,18 +55,7 @@ storage = {
                              "~/Library/Application Support/Godot/app_userdata/OPBounty/logs/godot.log",
                              "~/Library/Application Support/Godot/app_userdata/OPBounty/OPBounty.pck"],
   "podium"               => ["~/.podium/config.json", "~/.podium/logs/desktop-native.ndjson"],
-  "superset"             => ["~/.superset/sessions/session.json",
-                             "~/Library/Application Support/Paradev/Preferences",
-                             "~/Library/Application Support/Superset/Preferences",
-                             "~/Library/Logs/Paradev/main.log",
-                             "~/Library/Caches/@supersetdesktop-updater/update.zip"],
   "tqbf-mdv"             => ["~/Library/Application Support/mdv/mdv.db"],
-  "tuicommander"         => ["~/.tuicommander/config.json",
-                             "~/Library/Application Support/tuicommander/config.json",
-                             "~/Library/Application Support/tui-commander/config.json",
-                             "~/Library/Application Support/com.tuic.commander/config.json"],
-  "waku"                 => ["~/.waku/settings.json", "~/Library/Application Support/Waku/sessions.db"],
-  "writer-computer"      => ["~/Library/Application Support/com.writer-computer/preferences.json"],
   "zeron"                => ["~/.zeron/sessions/session.json"],
 }
 check.call(casks.map(&:token).sort == storage.keys.sort, "Add storage fixtures for every cask")
@@ -118,7 +87,7 @@ Dir.mktmpdir("cask-zap-test-") do |temporary|
          "~/Library/HTTPStorages/#{bundle}.binarycookies",
          "~/Library/WebKit/#{bundle}/website.db"]
       end
-      if %w[agent-orchestrator intent superset].include?(cask.token)
+      if cask.token == "intent"
         fixture_paths << "~/Library/Preferences/ByHost/#{bundles.first}.ShipIt.fixture-host.plist"
       end
       fixtures = fixture_paths.map { |path| path.sub(/^~/, fixture_home) }
@@ -175,14 +144,6 @@ Dir.mktmpdir("cask-zap-test-") do |temporary|
 
   casks.each do |cask|
     directives = cask.artifacts.grep(Cask::Artifact::Zap).fetch(0).directives
-    if cask.token == "tuicommander"
-      require_relative "test-tuic-zap"
-      TuicZapFixtures.verify(directives.fetch(:early_script), temporary, check)
-    end
-    if cask.token == "localvoxtral"
-      require_relative "test-localvoxtral-zap"
-      LocalvoxtralZapFixtures.verify(directives.fetch(:early_script), temporary, check)
-    end
     script = directives[:script]
     next unless script
 
@@ -191,9 +152,9 @@ Dir.mktmpdir("cask-zap-test-") do |temporary|
       HappierZapFixtures.verify(script, temporary, check)
       next
     end
-    if %w[agent-orchestrator intent junie superset].include?(cask.token)
+    if cask.token == "intent"
       require_relative "test-app-process-zap"
-      AppProcessZapFixtures.verify(cask.token, script, temporary, check)
+      AppProcessZapFixtures.verify(script, temporary, check)
       next
     end
 
