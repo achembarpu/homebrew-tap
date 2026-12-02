@@ -1,8 +1,8 @@
 class PrimeAgent < Formula
   desc "Self-improving coding and research agent"
   homepage "https://github.com/PrimeIntellect-ai/prime-agent"
-  url "https://github.com/PrimeIntellect-ai/prime-agent/releases/download/v0.10.5/prime-agent-0.10.5.tgz"
-  sha256 "4a05341d5128d106741061cdfb5bc2b1f8bb59c8bbeeeec909ad0c9978186c87"
+  url "https://github.com/PrimeIntellect-ai/prime-agent/releases/download/v0.10.7/prime-agent-0.10.7.tgz"
+  sha256 "07773dd87dfa628d8fa1b95e44bc56991aef97b51cad9d8c4ed7e86657a0227c"
   license "MIT"
 
   livecheck do
