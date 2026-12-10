@@ -1,6 +1,6 @@
 cask "mac-dictate-anywhere" do
-  version "2.12.23,65"
-  sha256 "c8e56015a8f99f059afae409ac61f929c557b6773d71c9b35ff5e504d89bc89e"
+  version "2.12.25,67"
+  sha256 "015bd5e02c3b1ab85ce8b6888bee01a0dc9f1f20dfce960801e6c6ddec390a27"
 
   url "https://github.com/hoomanaskari/mac-dictate-anywhere/releases/download/v#{version.csv.first}/DictateAnywhere-#{version.csv.first}.zip"
   name "Dictate Anywhere"
