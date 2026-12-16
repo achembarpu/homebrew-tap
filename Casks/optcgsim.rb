@@ -1,6 +1,6 @@
 cask "optcgsim" do
-  version "1.45b"
-  sha256 "fffa768ca973d7ebfd5a2d440de7acfc526f46009f2ec778fd2a299560de429f"
+  version "1.46b"
+  sha256 "5ea44bbc55713d2f44bdbd8980219f868fdb06136ea0e302119d3fbf8c2e39bf"
 
   url "https://www.dropbox.com/scl/fi/te0z476tf5wamm827fnm8/1_#{version.tr(".", "_")}_Mac.zip?rlkey=laxvcq3xzof78lzijeprxh12y&st=95sfxiex&dl=1",
       only_path: "#{version}_Mac"
@@ -28,7 +28,10 @@ cask "optcgsim" do
         args: ["--force", "--deep", "--sign", "-", "{{appdir}}/OPTCGSim.app"]
   end
 
-  uninstall quit:   ["com.Batsu.OPTCGSim", "com.smallindiedev.opbounty"],
+  uninstall quit:   [
+              "com.Batsu.OPTCGSim",
+              "com.smallindiedev.opbounty",
+            ],
             signal: [
               ["TERM", "com.Batsu.OPTCGSim"],
               ["TERM", "com.smallindiedev.opbounty"],
