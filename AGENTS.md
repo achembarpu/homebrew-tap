@@ -86,7 +86,7 @@ casks. Run `./scripts/add-cask.sh --help` for its options.
 - `autobump` — `scripts/autobump.sh` checks each supported package with
   `brew livecheck` and lets Homebrew prepare the update in write-only mode
   (`clearly`, `deepseek-harness`, `happier`, `mac-dictate-anywhere`,
-  `mowglii-mdv`, `podium`, `prime-agent`, `qm`, `tqbf-mdv`, `zeron`). The script
+  `mowglii-mdv`, `podium`, `prime-agent`, `qm`, `rapidraw`, `tqbf-mdv`, `zeron`). The script
   gets PR state directly from GitHub by branch and closes superseded bumps
   after the replacement is open. Homebrew rejects `no_autobump!` in this tap.
 - `bump-optcgsim` — runs `scripts/update-optcgsim.sh` for the Dropbox-hosted

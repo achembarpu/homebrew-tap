@@ -67,6 +67,7 @@ user data manually using the command in the formula's caveats.
 | `mac-dictate-anywhere` | On-device voice dictation for any macOS app (universal, macOS 14+) | Developer ID signed and notarized; uses its Sparkle appcast for `livecheck` and in-app updates. Requires Microphone and Accessibility permissions. `zap` removes recovery recordings, app-owned API keys, and downloaded speech models. FluidAudio cleanup covers the eleven supported model directories and preserves unrelated SDK data. |
 | `optcgsim` | Unofficial practice tool for the One Piece Card Game (universal Mac build) | Ad-hoc signed, not notarized; the cask clears quarantine and re-signs in `postflight`. The in-app auto-patcher handles offline minor versions only; online-launchable versions require a cask update. |
 | `podium` | Multi-agent orchestrator for coding agents (Apple Silicon & Intel, macOS 11+) | Developer ID signed and notarized; uses its signed in-app updater. Requires agent CLIs to be installed and authenticated separately. Podium application data, including `~/.podium` daemon state, is removed by `zap`. |
+| `rapidraw` | Non-destructive GPU-accelerated RAW photo editor (Apple Silicon & Intel, macOS 13+) | Standard build. `zap` removes local settings, downloaded models, caches, and the saved Immich API key. |
 | `zeron` | Desktop app for controlling coding agents locally (Apple Silicon, macOS 12+) | Developer ID signed and notarized; includes an in-app updater and optional multi-device workspace sync. Local data under `~/.zeron` is removed by `zap`. |
 
 ## Formulas

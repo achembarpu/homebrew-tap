@@ -55,6 +55,11 @@ storage = {
                              "~/Library/Application Support/Godot/app_userdata/OPBounty/logs/godot.log",
                              "~/Library/Application Support/Godot/app_userdata/OPBounty/OPBounty.pck"],
   "podium"               => ["~/.podium/config.json", "~/.podium/logs/desktop-native.ndjson"],
+  "rapidraw"             => ["~/Library/Application Support/io.github.CyberTimon.RapidRAW/settings.json",
+                             "~/Library/Application Support/io.github.CyberTimon.RapidRAW/models/model.onnx",
+                             "~/Library/Application Support/io.github.CyberTimon.RapidRAW/immich-api-key",
+                             "~/Library/Caches/io.github.CyberTimon.RapidRAW/immich/photo.rrdata",
+                             "~/Library/Logs/io.github.CyberTimon.RapidRAW/app.log"],
   "tqbf-mdv"             => ["~/Library/Application Support/mdv/mdv.db"],
   "zeron"                => ["~/.zeron/sessions/session.json"],
 }
@@ -92,6 +97,7 @@ Dir.mktmpdir("cask-zap-test-") do |temporary|
       end
       fixtures = fixture_paths.map { |path| path.sub(/^~/, fixture_home) }
       sentinels = ["#{fixture_home}/Documents/keep.md",
+                   "#{fixture_home}/Pictures/Library/photo.dng.rrdata",
                    "#{fixture_home}/Library/Caches/#{bundles.first}.other/keep.bin",
                    "#{fixture_home}/Library/Preferences/ByHost/#{bundles.first}.other.ShipIt.fixture.plist",
                    "#{fixture_home}/Library/Application Support/Godot/app_userdata/OtherGame/save.json",
@@ -130,6 +136,11 @@ Dir.mktmpdir("cask-zap-test-") do |temporary|
   security = "#{temporary}/security"
   File.write(security, <<~SH)
     #!/bin/sh
+    if [ "$ZAP_TEST_CASK" = rapidraw ]; then
+      [ "$#" -eq 5 ] && [ "$1" = delete-generic-password ] &&
+        [ "$2" = -s ] && [ "$3" = io.github.CyberTimon.RapidRAW.immich ] &&
+        [ "$4" = -a ] && [ "$5" = api-key ] || exit 64
+    fi
     printf '%s\\n' "$3" >> "$ZAP_TEST_LOG"
     if [ -n "$ZAP_TEST_ERROR" ]; then
       printf 'keychain denied\\n' >&2
@@ -165,7 +176,8 @@ Dir.mktmpdir("cask-zap-test-") do |temporary|
       state = "#{temporary}/security-#{cask.token}"
       FileUtils.mkdir_p(state)
       log = "#{state}/calls"
-      environment = { "ZAP_TEST_LOG" => log, "ZAP_TEST_STATE" => state, "ZAP_TEST_ERROR" => "" }
+      environment = { "ZAP_TEST_LOG" => log, "ZAP_TEST_STATE" => state, "ZAP_TEST_ERROR" => "",
+                      "ZAP_TEST_CASK" => cask.token }
       output, status = Open3.capture2e(environment, "/bin/sh", "-c", source)
       check.call(status.success?, "#{cask.token}: Keychain cleanup failed: #{output}")
       calls = File.readlines(log, chomp: true).tally

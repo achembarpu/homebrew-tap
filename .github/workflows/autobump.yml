@@ -68,7 +68,7 @@ jobs:
           tap_root="$(brew --repository "$TAP_NAME")"
           python3 "$tap_root/scripts/test-autobump.py"
           bash "$tap_root/scripts/autobump.sh" "$TAP_NAME" "$BASE_BRANCH" \
-            clearly deepseek-harness happier mac-dictate-anywhere mowglii-mdv podium prime-agent qm tqbf-mdv zeron
+            clearly deepseek-harness happier mac-dictate-anywhere mowglii-mdv podium prime-agent qm rapidraw tqbf-mdv zeron
 
   bump-optcgsim:
     name: Bump optcgsim (non-GitHub)
