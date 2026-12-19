@@ -1,6 +1,6 @@
 cask "zeron" do
-  version "0.3.32"
-  sha256 "3f46e989d868e835daf95b7933537e24bfb701935fc637610e69ee154e0fc1c9"
+  version "0.3.33"
+  sha256 "4e1c7d43d64ca65deac4d1b0e5f7f56963120be0b0418b0c0d060327a0acb069"
 
   url "https://github.com/zeronsh/zeron/releases/download/v#{version}/zeron-#{version}-macos-arm64.dmg"
   name "Zeron"
