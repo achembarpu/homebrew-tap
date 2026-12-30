@@ -43,6 +43,39 @@ storage = {
   "intent"               => ["~/Library/Application Support/intent-cloudlands/settings.json",
                              "~/Library/Application Support/intentd/workspaces.db",
                              "~/Library/Caches/intent-updater/update.zip"],
+  "jaz"                  => ["~/.jaz/jaz.sqlite",
+                             "~/.jaz/secrets.key",
+                             "~/.jaz/acp/claude/.claude.json",
+                             "~/.jaz/acp/codex-home/config.toml",
+                             "~/.jaz/workspaces/default/notes.md",
+                             "~/.jaz/plugins/example/plugin.json",
+                             "~/Applications/Jaz Apps/Fixture.app/Contents/Info.plist",
+                             "~/Library/Application Support/Jaz/browser-passwords.enc",
+                             "~/Library/Application Support/Jaz/desktop-apps.json",
+                             "~/Library/Application Support/Jaz/master.key",
+                             "~/Library/Application Support/Jaz/logs/main.log",
+                             "~/Library/Application Support/dev.wins.jaz/legacy.json",
+                             "~/Library/Application Support/jaz-desktop/legacy.json",
+                             "~/Library/Caches/Jaz/main.cache",
+                             "~/Library/Caches/dev.wins.jaz.helper/cache.bin",
+                             "~/Library/Caches/dev.wins.jaz.helper.GPU/cache.bin",
+                             "~/Library/Caches/dev.wins.jaz.app.fixture/cache.bin",
+                             "~/Library/Caches/jaz-desktop-updater/pending/update.zip",
+                             "~/Library/HTTPStorages/dev.wins.jaz/storage.bin",
+                             "~/Library/HTTPStorages/dev.wins.jaz.helper/storage.bin",
+                             "~/Library/HTTPStorages/dev.wins.jaz.helper.GPU/storage.bin",
+                             "~/Library/HTTPStorages/dev.wins.jaz.app.fixture/storage.bin",
+                             "~/Library/Logs/Jaz/main.log",
+                             "~/Library/Logs/dev.wins.jaz/helper.log",
+                             "~/Library/Preferences/dev.wins.jaz.plist",
+                             "~/Library/Preferences/dev.wins.jaz.helper.GPU.plist",
+                             "~/Library/Preferences/dev.wins.jaz.app.fixture.plist",
+                             "~/Library/Saved Application State/dev.wins.jaz.savedState/window.plist",
+                             "~/Library/Saved Application State/dev.wins.jaz.helper.GPU.savedState/window.plist",
+                             "~/Library/Saved Application State/dev.wins.jaz.app.fixture.savedState/window.plist",
+                             "~/Library/WebKit/dev.wins.jaz.helper/website.db",
+                             "~/Library/WebKit/dev.wins.jaz.helper.GPU/website.db",
+                             "~/Library/WebKit/dev.wins.jaz.app.fixture/website.db"],
   "mac-dictate-anywhere" => ["~/Library/Application Support/Dictate Anywhere/Cancelled Dictations/audio.wav"] +
                             fluid_audio_fixtures,
   "mowglii-mdv"          => ["~/Library/Preferences/com.mowglii.MDV.plist"],
@@ -98,6 +131,7 @@ Dir.mktmpdir("cask-zap-test-") do |temporary|
       fixtures = fixture_paths.map { |path| path.sub(/^~/, fixture_home) }
       sentinels = ["#{fixture_home}/Documents/keep.md",
                    "#{fixture_home}/Pictures/Library/photo.dng.rrdata",
+                   "#{fixture_home}/Applications/Other.app/Contents/Info.plist",
                    "#{fixture_home}/Library/Caches/#{bundles.first}.other/keep.bin",
                    "#{fixture_home}/Library/Preferences/ByHost/#{bundles.first}.other.ShipIt.fixture.plist",
                    "#{fixture_home}/Library/Application Support/Godot/app_userdata/OtherGame/save.json",
@@ -166,6 +200,11 @@ Dir.mktmpdir("cask-zap-test-") do |temporary|
     if cask.token == "intent"
       require_relative "test-app-process-zap"
       AppProcessZapFixtures.verify(script, temporary, check)
+      next
+    end
+    if cask.token == "jaz"
+      require_relative "test-jaz-zap"
+      JazZapFixtures.verify(script, temporary, check)
       next
     end
 
