@@ -1,8 +1,8 @@
 class DeepseekHarness < Formula
   desc "Plugin-based AI agent harness"
   homepage "https://github.com/deepseek-ai/deepseek-harness"
-  url "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-0.3.0-rc.3.tgz"
-  sha256 "1a2b525d5892a1a5c76558d15d1cc599b2dae3c4fe5266e27172c3d15ddc7b8d"
+  url "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-0.4.0-rc.2.tgz"
+  sha256 "133eac8e5a8d5b85da6c9d8f1c1197d0d6390f3837a6c80b3d9fc2ed28e66c07"
   license "MIT"
 
   livecheck do
