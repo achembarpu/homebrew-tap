@@ -1,11 +1,8 @@
 cask "intent" do
-  arch arm: "arm64", intel: "x64"
+  version "2.494.2"
+  sha256 "66c6331893acafe20090cf3718cbdf84c6185300063d69c21565b7426d1b954e"
 
-  version "2.201.1"
-  sha256 arm:   "02c88011f10fe9306834a875ba93d43af58ad19253e7907b16fcccb2e8346004",
-         intel: "d0a1d3294b3a06b009729159f99a1241fb72a0075233d8cb04192599565c5d22"
-
-  url "https://github.com/intent-hq/cloudlands-releases/releases/download/v#{version}/Intent-#{version}-#{arch}-mac.zip"
+  url "https://github.com/intent-hq/cloudlands-releases/releases/download/v#{version}/Intent-#{version}-arm64-mac.zip"
   name "Intent"
   desc "Desktop workspace for coordinating AI coding agents"
   homepage "https://intentapp.dev/"
@@ -16,6 +13,7 @@ cask "intent" do
   end
 
   auto_updates true
+  depends_on arch: :arm64
   depends_on macos: :ventura
 
   app "Intent.app"
