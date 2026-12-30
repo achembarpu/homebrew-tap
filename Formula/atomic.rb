@@ -2,11 +2,11 @@ class Atomic < Formula
   desc "Verifiable coding agent runtime"
   homepage "https://bastani.ai/"
   if Hardware::CPU.arm?
-    url "https://github.com/bastani-inc/atomic/releases/download/0.9.18/atomic-darwin-arm64.tar.gz"
-    sha256 "a9ef39fdd7ebf7c55de4694c577443e9448a03db678f41dd3676d7dd15c8afcf"
+    url "https://github.com/bastani-inc/atomic/releases/download/0.12.12/atomic-darwin-arm64.tar.gz"
+    sha256 "712fd44c01f110d10edd3f0672cdc3e2c586496ae8adacf227e8be98890ae115"
   else
-    url "https://github.com/bastani-inc/atomic/releases/download/0.9.18/atomic-darwin-x64.tar.gz"
-    sha256 "7e29c6634ce5f83fb89d6a79bef2673217dc60090ad6c9f9b42694aec526ac3b"
+    url "https://github.com/bastani-inc/atomic/releases/download/0.12.12/atomic-darwin-x64.tar.gz"
+    sha256 "b00e0572588dd0dd5e2ecbcda6a661d2efd53bc6b0751126911c41a1f1a40512"
   end
   license "MIT"
 
