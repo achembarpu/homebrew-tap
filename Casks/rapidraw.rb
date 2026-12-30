@@ -2,9 +2,9 @@ cask "rapidraw" do
   arch arm: "aarch64", intel: "x64"
   arch_suffix = on_arch_conditional intel: "-intel"
 
-  version "1.7.4"
-  sha256 arm:   "879ee7b6e62e672d72b4561deccd04eb88f50eb5a420f82b458357a7b40872e6",
-         intel: "71662c61dc3c6afc40d52bfe187413878d1a89b0292f5b2cbc29be9f9c04cc84"
+  version "1.7.5"
+  sha256 arm:   "ff3bfe279a6112ac6b960cd449fb8b95a2aca1ffc1b2e04590b145f92ab129f6",
+         intel: "acbb54ec9d502096ec3c1f7ec9517b4a2f036af6dc7167dd139fb2464c60faba"
 
   url "https://github.com/CyberTimon/RapidRAW/releases/download/v#{version}/02_RapidRAW_v#{version}_macos-15#{arch_suffix}_#{arch}.app.tar.gz"
   name "RapidRAW"
@@ -16,7 +16,7 @@ cask "rapidraw" do
     strategy :github_latest
   end
 
-  depends_on macos: :ventura
+  depends_on macos: :sonoma
 
   app "RapidRAW.app"
 
