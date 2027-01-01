@@ -1,9 +1,9 @@
 cask "podium" do
   arch arm: "aarch64", intel: "x64"
 
-  version "0.4.0"
-  sha256 arm:   "e73f16726065ef5b25b0af0de81b3abd7f1daea37217a818c4ceb6819b130c32",
-         intel: "9489214a890b082df5b08456c91319e8bed4cc0791b6cb3c2e1f70d988a6f9e2"
+  version "0.5.0"
+  sha256 arm:   "2b272907bf2684bf626eedd9f1590c72df8d33e42a1d74767049d5dbb9f8017b",
+         intel: "0601d620b03594535cc7a804ffba512698463959f565ffeb88ee63ea8cc8df19"
 
   url "https://github.com/madeinorbit/podium/releases/download/v#{version}/Podium_#{version}_#{arch}.dmg"
   name "Podium"
