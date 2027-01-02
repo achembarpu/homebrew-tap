@@ -1,9 +1,9 @@
 cask "jaz" do
   arch_suffix = on_arch_conditional arm: "-arm64"
 
-  version "0.0.350"
-  sha256 arm:   "e1288a5dc06fa72e990fdd4d7897f61d4b4309237801cf9a4e47cb3efe6213df",
-         intel: "bbcb705994d6ec632d186e23356eab1427209eba28f9c1881b0a2e493ecbefa6"
+  version "0.0.365"
+  sha256 arm:   "d82cde3c74a8a2e108c80ede0352342e95510a8c008177b1fff7d9b7aca3ac35",
+         intel: "89382ea9e3715ba4d16cf634418c6004d20659634e9692e451ff3454b939efc7"
 
   url "https://github.com/gluonfield/jaz/releases/download/v#{version}/Jaz-#{version}#{arch_suffix}-mac.zip"
   name "Jaz"
